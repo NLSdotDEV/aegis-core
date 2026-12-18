@@ -1,6 +1,6 @@
 {
   "name": "@nlsdotdev-aegis/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Core primitives and HTTP module for the Aegis framework",
   "license": "MIT",
   "author": "Samuel Luc N'dri <ndris219@gmail.com>",
