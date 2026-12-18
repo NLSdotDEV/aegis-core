@@ -1,13 +1,52 @@
 {
-  "name": "core",
+  "name": "@nlsdotdev-aegis/core",
   "version": "0.1.0",
-  "private": true,
+  "description": "Core primitives and HTTP module for the Aegis framework",
+  "license": "MIT",
+  "author": "Samuel Luc N'dri <ndris219@gmail.com>",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./http": {
+      "types": "./dist/http/index.d.ts",
+      "default": "./dist/http/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NLSdotDEV/aegis-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NLSdotDEV/aegis-core/issues"
+  },
+  "homepage": "https://github.com/NLSdotDEV/aegis-core#readme",
+  "keywords": [
+    "aegis",
+    "core",
+    "http",
+    "routing",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "prepublishOnly": "npm run build"
   },
   "devDependencies": {
     "typescript": "^5.7.0",
