@@ -48,13 +48,37 @@
     "format": "prettier --write .",
     "prepublishOnly": "npm run build"
   },
+  "peerDependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/type-provider-typebox": "^6.3.1",
+    "amqplib": "^2.4.4",
+    "argon2": "^0.45.3",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.9",
+    "ioredis": "^6.2.0",
+    "node-cron": "^4.6.0",
+    "typebox": "^1.4.9"
+  },
   "devDependencies": {
-    "typescript": "^5.7.0",
-    "eslint": "^9.39.1",
     "@eslint/js": "^9.39.1",
-    "typescript-eslint": "^8.48.0",
-    "globals": "^17.0.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/type-provider-typebox": "^6.3.1",
+    "amqplib": "^2.4.4",
+    "argon2": "^0.45.3",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.7.3"
+    "fastify": "^5.12.9",
+    "globals": "^17.0.0",
+    "ioredis": "^6.2.0",
+    "node-cron": "^4.6.0",
+    "prettier": "^3.7.3",
+    "typebox": "^1.4.9",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.48.0"
   }
 }
