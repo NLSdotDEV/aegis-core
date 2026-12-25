@@ -14,7 +14,9 @@ export type { ConnectionOptions, JobsOptions, WorkerOptions } from 'bullmq';
  * @author Samuel Luc N'dri <ndris219@gmail.com>
  * @date 2026-12-25
  */
-export type TJob<T = never> = new (...args: never[]) => Job<T>;
+export type TJob<T = never> = (new (...args: never[]) => Job<T>) & {
+  readonly queue: string;
+};
 
 /**
  * Base class for background jobs in Aegis backed by BullMQ.
@@ -26,7 +28,7 @@ export type TJob<T = never> = new (...args: never[]) => Job<T>;
  * @date 2026-12-25
  */
 export abstract class Job<T = unknown> {
-  abstract queue: string;
+  static queue: string = 'default';
 
   /**
    * Executes the job with the full BullMQ job instance.
@@ -34,9 +36,9 @@ export abstract class Job<T = unknown> {
   abstract handle(job: BullmqJob<T>): Promise<void>;
 
   /**
-   * Invoked when the job fails processing.
+   * Invoked with the full BullMQ job instance and error when processing fails.
    */
-  abstract failed(data: T, error: Error): Promise<void>;
+  abstract failed(job: BullmqJob<T>, error: Error): Promise<void>;
 
   private static createProducer(queueName: string) {
     const producer = new BullmqQueue(queueName, {
@@ -65,16 +67,15 @@ export abstract class Job<T = unknown> {
   }
 
   /**
-   * Dispatches a job payload onto the specified BullMQ queue.
+   * Dispatches a job payload onto the queue configured via {@link Job.queue}.
    */
   static async dispatch<T>(
     this: TJob<T>,
-    queueName: string,
     data: T,
     opts?: JobsOptions,
   ): Promise<void> {
-    const queue = Job.getOrCreateProducer(queueName);
-    await queue.add(this.name || queueName, data, opts);
+    const queue = Job.getOrCreateProducer(this.queue);
+    await queue.add(this.name || this.queue, data, opts);
   }
 
   /**

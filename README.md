@@ -184,7 +184,7 @@ interface WelcomeEmailPayload {
 }
 
 export class SendWelcomeEmailJob extends Job<WelcomeEmailPayload> {
-  queue = 'emails';
+  static queue = 'emails';
 
   async handle(job: BullmqJob<WelcomeEmailPayload>): Promise<void> {
     await job.updateProgress(50);
@@ -192,8 +192,12 @@ export class SendWelcomeEmailJob extends Job<WelcomeEmailPayload> {
     await job.updateProgress(100);
   }
 
-  async failed(data: WelcomeEmailPayload, error: Error): Promise<void> {
-    console.error(`Failed to send welcome email to ${data.email}:`, error);
+  async failed(
+    job: BullmqJob<WelcomeEmailPayload>,
+    error: Error,
+  ): Promise<void> {
+    await job.log(error.message);
+    console.error(`Job ${job.id} failed for ${job.data.email}:`, error);
   }
 }
 
@@ -203,7 +207,6 @@ await Queue.registerWorker();
 
 // Dispatch a job from a controller or service
 await SendWelcomeEmailJob.dispatch(
-  'emails',
   { userId: 'usr_1', email: 'user@example.com' },
   { attempts: 3 },
 );
@@ -261,11 +264,11 @@ console.log(Router.getRoutes());
 
 Extend `Job<T>` to define a background job:
 
-- `queue: string` — Target BullMQ queue name.
+- `static queue: string = 'default'` — Target BullMQ queue name (inherited as `'default'` or overridable per subclass).
 - `handle(job: BullmqJob<T>): Promise<void>` — Receives the full re-exported `BullmqJob<T>` instance (giving access to `job.data`, `job.id`, `job.updateProgress()`, `job.log()`, `job.attemptsMade`, etc.).
-- `failed(data: T, error: Error): Promise<void>` — Invoked automatically when a worker emits a `'failed'` event for the job.
+- `failed(job: BullmqJob<T>, error: Error): Promise<void>` — Invoked automatically with the full `BullmqJob<T>` instance and `error` when a worker emits a `'failed'` event for the job.
 
-Dispatch jobs with `MyJob.dispatch(queueName, data, opts?)`, which is typed against `T`, caches BullMQ `Queue` producers per queue name, and accepts standard BullMQ `JobsOptions` (`attempts`, `delay`, `backoff`, `priority`, etc.). Call `Job.closeProducers()` to close all cached producer queues.
+Dispatch jobs with `MyJob.dispatch(data, opts?)`, which reads `MyJob.queue` automatically, is typed against `T`, caches BullMQ `Queue` producers per queue name, and accepts standard BullMQ `JobsOptions` (`attempts`, `delay`, `backoff`, `priority`, etc.). Call `Job.closeProducers()` to close all cached producer queues.
 
 ### 7. Queue Registry & Workers (`Queue`)
 

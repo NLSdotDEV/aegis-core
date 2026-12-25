@@ -72,10 +72,10 @@ export class Queue {
 
     for (const JobClass of jobs) {
       const instance = new JobClass();
-      let handlers = byQueue.get(instance.queue);
+      let handlers = byQueue.get(JobClass.queue);
       if (!handlers) {
         handlers = new Map<string, Job<never>>();
-        byQueue.set(instance.queue, handlers);
+        byQueue.set(JobClass.queue, handlers);
       }
       handlers.set(JobClass.name, instance);
     }
@@ -111,7 +111,7 @@ export class Queue {
           handlers.get(bullJob.name) ??
           (handlers.size === 1 ? defaultHandler : undefined);
         if (target) {
-          void Promise.resolve(target.failed(bullJob.data, error)).catch(
+          void Promise.resolve(target.failed(bullJob, error)).catch(
             (failedHandlerError) => {
               console.error(failedHandlerError);
             },
