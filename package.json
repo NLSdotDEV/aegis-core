@@ -1,7 +1,7 @@
 {
   "name": "@nlsdotdev-aegis/core",
-  "version": "0.1.1",
-  "description": "Core primitives and HTTP module for the Aegis framework",
+  "version": "0.3.0",
+  "description": "Core primitives, HTTP, and background job modules for the Aegis framework",
   "license": "MIT",
   "author": "Samuel Luc N'dri <ndris219@gmail.com>",
   "type": "module",
@@ -15,6 +15,10 @@
     "./http": {
       "types": "./dist/http/index.d.ts",
       "default": "./dist/http/index.js"
+    },
+    "./job": {
+      "types": "./dist/job/index.d.ts",
+      "default": "./dist/job/index.js"
     }
   },
   "files": [
@@ -36,7 +40,10 @@
     "core",
     "http",
     "routing",
-    "typescript"
+    "typescript",
+    "job",
+    "queue",
+    "bullmq"
   ],
   "engines": {
     "node": ">=18.0.0"
@@ -55,6 +62,7 @@
     "@fastify/type-provider-typebox": "^6.3.1",
     "amqplib": "^2.4.4",
     "argon2": "^0.45.3",
+    "bullmq": "^6.9.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.9",
     "ioredis": "^6.2.0",
@@ -63,12 +71,14 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@types/node": "^26.6.12",
     "@fastify/cors": "^11.4.3",
     "@fastify/jwt": "^10.2.9",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/type-provider-typebox": "^6.3.1",
     "amqplib": "^2.4.4",
     "argon2": "^0.45.3",
+    "bullmq": "^6.9.0",
     "dotenv": "^18.0.10",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
