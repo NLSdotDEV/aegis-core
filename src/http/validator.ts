@@ -1,4 +1,4 @@
-import { TObject } from "typebox"
+import { TObject } from 'typebox';
 
 /**
  * Schema definition returned by a {@link Validator} for Fastify request validation.
@@ -7,12 +7,12 @@ import { TObject } from "typebox"
  * @date 2026-12-16
  */
 export interface IValidator {
-    /** TypeBox schema for validating the request body. */
-    body?: TObject;
-    /** TypeBox schema for validating URL query string parameters. */
-    querystring?: TObject;
-    /** TypeBox schema for validating route path parameters. */
-    params?: TObject;
+  /** TypeBox schema for validating the request body. */
+  body?: TObject;
+  /** TypeBox schema for validating URL query string parameters. */
+  querystring?: TObject;
+  /** TypeBox schema for validating route path parameters. */
+  params?: TObject;
 }
 
 /**
@@ -30,10 +30,10 @@ export type TValidator = new (...args: any[]) => Validator;
  * @date 2026-12-16
  */
 export abstract class Validator {
-    /**
-     * Returns the TypeBox validation schemas for the route.
-     *
-     * @returns An {@link IValidator} object containing optional `body`, `querystring`, and `params` schemas.
-     */
-    abstract validate(): IValidator;
+  /**
+   * Returns the TypeBox validation schemas for the route.
+   *
+   * @returns An {@link IValidator} object containing optional `body`, `querystring`, and `params` schemas.
+   */
+  abstract validate(): IValidator;
 }

@@ -2,8 +2,8 @@
 
 # 🛡️ @nlsdotdev-aegis/core
 
-**Type-safe HTTP routing, controllers, guards, validation, and background job primitives for the Aegis framework.**  
-_Built on [Fastify](https://fastify.dev/), [TypeBox](https://github.com/sinclairzx81/typebox), and [BullMQ](https://bullmq.io/) with zero-boilerplate object-oriented abstractions._
+**Type-safe HTTP routing, controllers, guards, validation, Redis caching, and background job primitives for the Aegis framework.**  
+_Built on [Fastify](https://fastify.dev/), [TypeBox](https://github.com/sinclairzx81/typebox), [ioredis](https://github.com/redis/ioredis), and [BullMQ](https://bullmq.io/) with zero-boilerplate object-oriented abstractions._
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Fastify](https://img.shields.io/badge/Powered%20By-Fastify-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
@@ -30,6 +30,7 @@ _Built on [Fastify](https://fastify.dev/), [TypeBox](https://github.com/sinclair
   - [5. Route Registry (`Router.getRoutes()`)](#5-route-registry-routergetroutes)
   - [6. Background Jobs (`Job`)](#6-background-jobs-job)
   - [7. Queue Registry & Workers (`Queue`)](#7-queue-registry--workers-queue)
+  - [8. Redis Cache & Locks (`Cache`)](#8-redis-cache--locks-cache)
 - [Development](#-development)
 - [License](#-license)
 
@@ -212,11 +213,37 @@ await SendWelcomeEmailJob.dispatch(
 );
 ```
 
+### 5. Cache & Distributed Locks (`Cache`)
+
+```typescript
+import { Cache } from '@nlsdotdev-aegis/core/cache';
+
+await Cache.init();
+
+await Cache.set('user:1', { id: '1', role: 'admin' }).for(60);
+const user = await Cache.get<{ id: string; role: string }>('user:1');
+
+const profile = await Cache.remember('profile:1', async () => {
+  return { bio: 'Aegis developer' };
+}).forever();
+
+const acquired = await Cache.lock().acquire('billing:1').for(10);
+if (acquired) {
+  try {
+    // critical section
+  } finally {
+    await Cache.lock().release('billing:1');
+  }
+}
+
+await Cache.disconnect();
+```
+
 ---
 
 ## 📚 Core Concepts & API
 
-All HTTP primitives are exported from `@nlsdotdev-aegis/core/http`, and background job primitives are exported from `@nlsdotdev-aegis/core/job`.
+All HTTP primitives are exported from `@nlsdotdev-aegis/core/http`, background job primitives from `@nlsdotdev-aegis/core/job`, and Redis cache primitives from `@nlsdotdev-aegis/core/cache`.
 
 ### 1. Controllers
 
@@ -284,6 +311,21 @@ Dispatch jobs with `MyJob.dispatch(data, opts?)`, which reads `MyJob.queue` auto
 | `Queue.clear()`                      | Clears registered jobs and resets custom Redis connection configuration.                                                                                              |
 | `Queue.close()`                      | Gracefully closes all active BullMQ workers and cached producer queues.                                                                                               |
 
+### 8. Redis Cache & Locks (`Cache`)
+
+`Cache` provides a static Redis-backed cache API powered by `ioredis`, with fluent TTL selection (`CacheDuration`) and distributed locks (`CacheLock`):
+
+| Method                             | Description                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cache.init(options?)`             | Initializes the shared `ioredis` client using `REDIS_URL` or `REDIS_HOST`/`REDIS_PORT`/`REDIS_USERNAME`/`REDIS_PASSWORD`/`REDIS_DB` and `CACHE_PREFIX`. |
+| `Cache.set(key, value)`            | Serializes `value` as JSON and returns a `CacheDuration<boolean>` builder (`.for(seconds)` or `.forever()`).                                            |
+| `Cache.get<T>(key)`                | Retrieves and deserializes a cached value by key, returning `null` if absent.                                                                           |
+| `Cache.has(key)`                   | Returns `true` if `key` exists in Redis.                                                                                                                |
+| `Cache.del(key)`                   | Deletes `key` from Redis and returns `true` if it existed.                                                                                              |
+| `Cache.remember<T>(key, callback)` | Returns the cached value if present, or computes, caches (`.for(seconds)` / `.forever()`), and returns the callback result.                             |
+| `Cache.lock()`                     | Returns a `CacheLock` helper with `.acquire(key).for(seconds)` (`SET ... EX ... NX`) and `.release(key)`.                                               |
+| `Cache.disconnect()`               | Gracefully closes the active `ioredis` connection.                                                                                                      |
+
 ---
 
 ## 🛠️ Development
@@ -303,6 +345,11 @@ core/
 │   │       ├── interface.ts     # RouteDefinition interface
 │   │       ├── router.ts        # Router class & route registry
 │   │       └── router-option.ts # Fluent RouterOption builder
+│   ├── cache/
+│   │   ├── index.ts             # Cache barrel exports (@nlsdotdev-aegis/core/cache)
+│   │   ├── cache.ts             # Static Cache manager backed by ioredis
+│   │   ├── cache-duration.ts    # Fluent CacheDuration (.for / .forever)
+│   │   └── cache-lock.ts        # Distributed Redis CacheLock helper
 │   └── job/
 │       ├── index.ts             # Job barrel exports (@nlsdotdev-aegis/core/job)
 │       ├── connection.ts        # Redis connection configuration & env fallback
