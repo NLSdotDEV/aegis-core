@@ -1,7 +1,7 @@
 {
   "name": "@nlsdotdev-aegis/core",
   "version": "0.3.0",
-  "description": "Core primitives, HTTP, and background job modules for the Aegis framework",
+  "description": "Core primitives, HTTP, cache, and background job modules for the Aegis framework",
   "license": "MIT",
   "author": "Samuel Luc N'dri <ndris219@gmail.com>",
   "type": "module",
@@ -15,6 +15,10 @@
     "./http": {
       "types": "./dist/http/index.d.ts",
       "default": "./dist/http/index.js"
+    },
+    "./cache": {
+      "types": "./dist/cache/index.d.ts",
+      "default": "./dist/cache/index.js"
     },
     "./job": {
       "types": "./dist/job/index.d.ts",
@@ -43,7 +47,10 @@
     "typescript",
     "job",
     "queue",
-    "bullmq"
+    "bullmq",
+    "cache",
+    "redis",
+    "ioredis"
   ],
   "engines": {
     "node": ">=18.0.0"

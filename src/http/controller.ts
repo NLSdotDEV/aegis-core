@@ -1,4 +1,4 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyReply, FastifyRequest } from 'fastify';
 
 /**
  * Constructor signature for a concrete {@link Controller} subclass.
@@ -19,8 +19,8 @@ export type TController = new (...args: unknown[]) => Controller;
  * @date 2026-12-16
  */
 export type ControllerAction = (
-    request: FastifyRequest,
-    reply: FastifyReply,
+  request: FastifyRequest,
+  reply: FastifyReply,
 ) => Promise<unknown> | unknown;
 
 /**
@@ -32,5 +32,5 @@ export type ControllerAction = (
  * @date 2026-12-16
  */
 export abstract class Controller {
-    [action: string]: unknown;
+  [action: string]: unknown;
 }
